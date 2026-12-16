@@ -1,0 +1,253 @@
+# CNAB 240 — FEBRABAN payment remittance (pagamentos), sample entered by hand.
+# Positions follow the FEBRABAN "De-Até" convention (1-based, inclusive).
+# This is an illustrative subset: check positions against your FEBRABAN document.
+
+layout cnab240
+  description "FEBRABAN CNAB 240 - pagamentos (header/trailer de arquivo e lote, segmentos A, B, J, J-52)"
+  record_length 240
+  line_end crlf
+  charset latin1
+end
+
+record header_arquivo "Header de arquivo"
+  match tipo_registro = "0"
+  banco               1-3     num
+  lote                4-7     num   const "0000"
+  tipo_registro       8       num   const "0"
+  -                   9-17    filler
+  tipo_inscricao      18      num   values "1" "2"
+  inscricao           19-32   num
+  convenio            33-52   alpha
+  agencia             53-57   num
+  agencia_dv          58      alpha
+  conta               59-70   num
+  conta_dv            71      alpha
+  agencia_conta_dv    72      alpha
+  nome_empresa        73-102  alpha
+  nome_banco          103-132 alpha
+  -                   133-142 filler
+  codigo_remessa      143     num   values "1" "2"
+  data_geracao        144-151 date
+  hora_geracao        152-157 num
+  nsa                 158-163 num
+  versao_layout       164-166 num
+  densidade           167-171 num
+  reservado_banco     172-191 alpha
+  reservado_empresa   192-211 alpha
+  -                   212-240 filler
+end
+
+record header_lote "Header de lote"
+  match tipo_registro = "1"
+  banco               1-3     num
+  lote                4-7     num
+  tipo_registro       8       num   const "1"
+  operacao            9       alpha values "C" "D"
+  tipo_servico        10-11   num
+  forma_lancamento    12-13   num   values "01" "03" "05" "10" "11" "30" "31" "41" "43"
+  versao_layout       14-16   num
+  -                   17      filler
+  tipo_inscricao      18      num   values "1" "2"
+  inscricao           19-32   num
+  convenio            33-52   alpha
+  agencia             53-57   num
+  agencia_dv          58      alpha
+  conta               59-70   num
+  conta_dv            71      alpha
+  agencia_conta_dv    72      alpha
+  nome_empresa        73-102  alpha
+  mensagem            103-142 alpha
+  logradouro          143-172 alpha
+  numero              173-177 num
+  complemento         178-192 alpha
+  cidade              193-212 alpha
+  cep                 213-217 num
+  cep_complemento     218-220 alpha
+  estado              221-222 alpha
+  indicativo_pagto    223-224 num
+  -                   225-230 filler
+  ocorrencias         231-240 alpha
+end
+
+record segmento_a "Detalhe - segmento A (crédito em conta)"
+  match tipo_registro = "3" and segmento = "A"
+  banco               1-3     num
+  lote                4-7     num
+  tipo_registro       8       num   const "3"
+  nsr                 9-13    num
+  segmento            14      alpha const "A"
+  tipo_movimento      15      num   values "0" "5" "9"
+  codigo_instrucao    16-17   num
+  camara              18-20   num   values "000" "018" "700" "888"
+  banco_favorecido    21-23   num
+  agencia_favorecido  24-28   num
+  agencia_dv          29      alpha
+  conta_favorecido    30-41   num
+  conta_dv            42      alpha
+  agencia_conta_dv    43      alpha
+  nome_favorecido     44-73   alpha
+  seu_numero          74-93   alpha
+  data_pagamento      94-101  date
+  tipo_moeda          102-104 alpha values "BRL"
+  qtd_moeda           105-119 num   dec 5 range 0 1000
+  valor_pagamento     120-134 num   dec 2 range 0.01 99999999.99
+  nosso_numero        135-154 alpha
+  data_real           155-162 date
+  valor_real          163-177 num   dec 2
+  informacao2         178-217 alpha
+  finalidade_doc      218-219 alpha
+  finalidade_ted      220-224 alpha
+  finalidade_compl    225-226 alpha
+  -                   227-229 filler
+  aviso               230     num
+  ocorrencias         231-240 alpha
+end
+
+record segmento_b "Detalhe - segmento B (dados complementares do favorecido)"
+  match tipo_registro = "3" and segmento = "B"
+  banco               1-3     num
+  lote                4-7     num
+  tipo_registro       8       num   const "3"
+  nsr                 9-13    num
+  segmento            14      alpha const "B"
+  -                   15-17   filler
+  tipo_inscricao      18      num   values "1" "2"
+  inscricao           19-32   num
+  logradouro          33-62   alpha
+  numero              63-67   num
+  complemento         68-82   alpha
+  bairro              83-97   alpha
+  cidade              98-117  alpha
+  cep                 118-122 num
+  cep_complemento     123-125 alpha
+  estado              126-127 alpha
+  data_vencimento     128-135 date
+  valor_documento     136-150 num   dec 2
+  valor_abatimento    151-165 num   dec 2
+  valor_desconto      166-180 num   dec 2
+  valor_mora          181-195 num   dec 2
+  valor_multa         196-210 num   dec 2
+  codigo_documento    211-225 alpha
+  aviso               226     num
+  codigo_ug           227-232 num
+  -                   233-240 filler
+end
+
+# J-52 shares tipo_registro=3 and segmento=J with segment J, so it is declared first
+# and adds the optional-record identifier at 18-19.
+record segmento_j52 "Detalhe - segmento J-52 (sacado, cedente e sacador)"
+  match tipo_registro = "3" and segmento = "J" and identificador = "52"
+  banco               1-3     num
+  lote                4-7     num
+  tipo_registro       8       num   const "3"
+  nsr                 9-13    num
+  segmento            14      alpha const "J"
+  -                   15      filler
+  codigo_movimento    16-17   num
+  identificador       18-19   num   const "52"
+  sacado_tipo         20      num   values "1" "2"
+  sacado_inscricao    21-35   num
+  sacado_nome         36-75   alpha
+  cedente_tipo        76      num   values "1" "2"
+  cedente_inscricao   77-91   num
+  cedente_nome        92-131  alpha
+  sacador_tipo        132     num   values "0" "1" "2"
+  sacador_inscricao   133-147 num
+  sacador_nome        148-187 alpha
+  -                   188-240 filler
+end
+
+record segmento_j "Detalhe - segmento J (pagamento de títulos)"
+  match tipo_registro = "3" and segmento = "J"
+  banco               1-3     num
+  lote                4-7     num
+  tipo_registro       8       num   const "3"
+  nsr                 9-13    num
+  segmento            14      alpha const "J"
+  tipo_movimento      15      num   values "0" "5" "9"
+  codigo_instrucao    16-17   num
+  # código de barras (44 posições) dividido em seus componentes
+  barras_banco        18-20   num
+  barras_moeda        21      num   values "9"
+  barras_dv           22      num
+  barras_fator        23-26   num
+  barras_valor        27-36   num   dec 2
+  barras_livre        37-61   num
+  nome_cedente        62-91   alpha
+  data_vencimento     92-99   date
+  valor_titulo        100-114 num   dec 2 range 0.01 99999999.99
+  valor_desconto      115-129 num   dec 2 range 0 0
+  valor_mora          130-144 num   dec 2 range 0 0
+  data_pagamento      145-152 date
+  valor_pagamento     153-167 num   dec 2
+  qtd_moeda           168-182 num   dec 5 range 0 1000
+  seu_numero          183-202 alpha
+  nosso_numero        203-222 alpha
+  codigo_moeda        223-224 num   values "09"
+  -                   225-230 filler
+  ocorrencias         231-240 alpha
+end
+
+record trailer_lote "Trailer de lote"
+  match tipo_registro = "5"
+  banco               1-3     num
+  lote                4-7     num
+  tipo_registro       8       num   const "5"
+  -                   9-17    filler
+  qtd_registros       18-23   num
+  somatoria_valores   24-41   num   dec 2
+  somatoria_moedas    42-59   num   dec 5
+  numero_aviso        60-65   num
+  -                   66-230  filler
+  ocorrencias         231-240 alpha
+end
+
+record trailer_arquivo "Trailer de arquivo"
+  match tipo_registro = "9"
+  banco               1-3     num
+  lote                4-7     num   const "9999"
+  tipo_registro       8       num   const "9"
+  -                   9-17    filler
+  qtd_lotes           18-23   num
+  qtd_registros       24-29   num
+  qtd_contas          30-35   num
+  -                   36-240  filler
+end
+
+structure
+  group file = header_arquivo lote* trailer_arquivo
+  group lote = header_lote detalhe+ trailer_lote
+  # conditional records: B only after A, J-52 only after J
+  detalhe    = segmento_a segmento_b? | segmento_j segmento_j52?
+end
+
+checks
+  # totals and counts
+  file:  trailer_arquivo.qtd_lotes = count(lote)
+  file:  trailer_arquivo.qtd_registros = count(*)
+  lote:  trailer_lote.qtd_registros = count(*)
+  lote:  trailer_lote.somatoria_valores = sum(segmento_a.valor_pagamento) + sum(segmento_j.valor_pagamento)
+  lote:  trailer_lote.somatoria_moedas = sum(segmento_a.qtd_moeda) + sum(segmento_j.qtd_moeda)
+
+  # numbering
+  header_lote:  lote = ordinal(lote)
+  segmento_a:   lote = header_lote.lote
+  segmento_a:   nsr = position(lote) - 1
+  segmento_b:   lote = header_lote.lote
+  segmento_b:   nsr = position(lote) - 1
+  segmento_j:   lote = header_lote.lote
+  segmento_j:   nsr = position(lote) - 1
+  segmento_j52: lote = header_lote.lote
+  segmento_j52: nsr = position(lote) - 1
+  trailer_lote: lote = header_lote.lote
+
+  # same bank everywhere
+  header_lote:     banco = header_arquivo.banco
+  trailer_arquivo: banco = header_arquivo.banco
+
+  # check digits (modulo 11, as used in the sample; real account DVs are bank specific)
+  segmento_a:  conta_dv = mod11(conta_favorecido)
+  segmento_j:  barras_valor = valor_titulo
+  segmento_j:  valor_pagamento = valor_titulo
+  segmento_j:  barras_dv = mod11_boleto(concat(barras_banco, barras_moeda, barras_fator, barras_valor, barras_livre))
+end

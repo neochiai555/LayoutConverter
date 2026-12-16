@@ -1,0 +1,16 @@
+{
+  "layout": "../layouts/cnab240.lay",
+  "steps": [
+    {"op": "generate",  "output": "out/sample.rem", "seed": 7, "outer": 3, "inner_min": 1, "inner_max": 5},
+    {"op": "validate",  "input": "out/sample.rem"},
+    {"op": "convert",   "input": "out/sample.rem", "output": "out/sample.json"},
+    {"op": "convert",   "input": "out/sample.rem", "output": "out/sample.xml"},
+    {"op": "convert",   "input": "out/sample.rem", "output": "out/sample.db"},
+    {"op": "verify",    "input": "out/sample.json", "against": "out/sample.rem"},
+    {"op": "verify",    "input": "out/sample.xml",  "against": "out/sample.rem"},
+    {"op": "verify",    "input": "out/sample.db",   "against": "out/sample.rem"},
+    {"op": "roundtrip", "input": "out/sample.rem", "workdir": "out/rt", "via": ["json", "xml", "sqlite"]},
+    {"op": "convert",   "input": "out/sample.db", "output": "out/back.rem"},
+    {"op": "compare",   "a": "out/sample.rem", "b": "out/back.rem"}
+  ]
+}
