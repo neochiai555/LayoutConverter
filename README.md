@@ -1,4 +1,4 @@
-# cnab-engine — declarative layouts for fixed-width bank files
+# Project LayoutConverter - cnab-engine — declarative layouts for fixed-width bank files
 
 Describe a fixed-width layout (CNAB 240 first) once, in a small language: records,
 fields, discriminators, structure (header/batch/trailer, segments A/B/J and
